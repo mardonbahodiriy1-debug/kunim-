@@ -9,9 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: kunim
 
     steps:
       - name: Repozitoriy kodini olish
@@ -35,11 +32,11 @@ jobs:
         run: npx expo prebuild --platform android --clean --non-interactive
 
       - name: Debug APK yig‘ish
-        working-directory: kunim/android
+        working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
       - name: APK faylni saqlash
         uses: actions/upload-artifact@v4
         with:
           name: kunim-debug-apk
-          path: kunim/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
