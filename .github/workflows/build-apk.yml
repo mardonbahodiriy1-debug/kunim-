@@ -1,0 +1,42 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v4
+
+      - name: Node.js o‘rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java (JDK 17) o‘rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Paketlarni o‘rnatish
+        run: npm install
+
+      - name: Expo Android papkasini yaratish (prebuild)
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Gradle orqali APK yig‘ish
+        working-directory: android
+        run: ./gradlew assembleRelease
+
+      - name: Tayyor APK faylni saqlash (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: kunim-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
