@@ -1,13 +1,50 @@
-{
-  "expo": {
-    "name": "Kunim",
-    "slug": "kunim",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
-    "android": {
-      "package": "com.kunim.app",
-      "versionCode": 1
-    }
-  }
-}
+name: Build Kunim APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: kunim
+
+    steps:
+      - name: Repozitoriyni olish
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 o‘rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: kunim/package-lock.json
+
+      - name: Java 17 o‘rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Bog‘liqliklarni o‘rnatish
+        run: npm install --no-audit --no-fund
+
+      - name: Expo SDK mosligini tekshirish
+        run: npx expo-doctor || true
+
+      - name: Android loyihasini toza yaratish
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Gradle daemon’siz APK yig‘ish (release)
+        working-directory: kunim/android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: APK faylni Artifact sifatida saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: kunim-release-apk
+          path: kunim/android/app/build/outputs/apk/release/*.apk
